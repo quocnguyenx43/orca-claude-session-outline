@@ -2,7 +2,7 @@
 
 An Orca plugin that shows the current Claude Code session as a tree: each message you typed, with Claude's final answer under it. Bookmark any message, and the Bookmarks tab lists only the bookmarked ones.
 
-Spec: [docs/SPEC.md](docs/SPEC.md). Needs Orca 1.4.246 or later.
+Needs Orca 1.4.246 or later (`engines.orca` in `orca-plugin.json`) and Claude Code.
 
 ## Install
 
