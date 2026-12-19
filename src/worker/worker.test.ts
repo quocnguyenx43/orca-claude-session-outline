@@ -1,6 +1,6 @@
-// Runs src/worker.ts's activate(orca) over a mock host and the made-up sessions in src/fixture.ts.
+// Runs src/worker/worker.ts's activate(orca) over a mock host and the made-up sessions in src/fixture.ts.
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
-import { ANSWER, FIRST, OLDER, SESSION, workspaceResults, writeFixture } from './fixture'
+import { ANSWER, FIRST, OLDER, SESSION, workspaceResults, writeFixture } from '../fixture'
 import * as main from './worker'
 
 process.env.CLAUDE_CONFIG_DIR = writeFixture()

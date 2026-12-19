@@ -1,6 +1,6 @@
 // Reads the made-up sessions in src/fixture.ts: what counts as a turn, a final answer and a title.
 import { assert, test } from 'orca/testing'
-import { ANSWER, FIRST, OLDER, PROJECT, SECOND, SESSION, writeFixture } from './fixture'
+import { ANSWER, FIRST, OLDER, PROJECT, SECOND, SESSION, writeFixture } from '../fixture'
 import { findSessionFile, readSession, sameTitle, sessionsIn } from './sessions'
 
 process.env.CLAUDE_CONFIG_DIR = writeFixture()

@@ -37,13 +37,25 @@ The worker re-checks on every `workspace.changed` event and watches the shown se
 
 ## Files
 
-| File | Role |
+```mermaid
+flowchart LR
+    P["src/panel: what you see"] <-->|"src/protocol.ts"| W["src/worker: answers the panel"]
+    W --> C["src/claude: reads session files"]
+```
+
+| Path | Role |
 |---|---|
 | `src/protocol.ts` | Types and requests shared by panel and worker |
-| `src/sessions.ts` | Reads session files: turns (your message and Claude's last text before your next message), titles, project folder |
-| `src/worker.ts` | Finds the current session, watches its file, answers the panel, stores bookmarks in `orca.storage` |
-| `src/panel.tsx` | Components panel: header, Messages and Bookmarks tabs, message detail |
+| `src/claude/parse.ts` | Text of a session file to turns (your message and Claude's last text before your next message) and title |
+| `src/claude/sessions.ts` | Finds and reads session files, matches tab titles |
+| `src/worker/worker.ts` | Worker entry: connects requests and events to the modules beside it |
+| `src/worker/current.ts`, `messages.ts`, `bookmarks.ts`, `watcher.ts` | Current session, turns and full messages, bookmarks in `orca.storage`, file watch |
+| `src/panel/panel.tsx` | Panel entry: layout and tabs |
+| `src/panel/state.ts` | Panel state and the actions that change it |
+| `src/panel/header.tsx`, `messages.tsx`, `other-bookmarks.tsx`, `format.ts` | One view each, and shared text formatting |
 | `src/fixture.ts` | Made-up sessions and workspace answers, so tests and `plugin check` never read your real data |
+
+Tests sit beside the code they cover. The panel and the worker import each other's types only through `src/protocol.ts`.
 
 ## Access
 

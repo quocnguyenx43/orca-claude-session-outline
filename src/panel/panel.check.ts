@@ -1,7 +1,7 @@
 // `orca plugin check` renders the panel once per scenario with the real worker. The worker reads
 // the made-up folder from src/fixture.ts, never the real ~/.claude.
 import { defineCheck } from 'orca/testing'
-import { ANSWER, FIRST, OLDER, SESSION, workspaceResults, writeFixture } from './fixture'
+import { ANSWER, FIRST, OLDER, SESSION, workspaceResults, writeFixture } from '../fixture'
 
 process.env.CLAUDE_CONFIG_DIR = writeFixture()
 
