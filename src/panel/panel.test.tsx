@@ -1,6 +1,6 @@
-// Runs src/panel.tsx with the worker stood in by plain functions: what each plugin.request answers.
+// Runs src/panel/panel.tsx with the worker stood in by plain functions: what each plugin.request answers.
 import { assert, mockHost, mount, test } from 'orca/testing'
-import type { Bookmark, Current, Turn } from './protocol'
+import type { Bookmark, Current, Turn } from '../protocol'
 import * as panel from './panel'
 
 const SESSION = '11111111-1111-4111-8111-111111111111'
