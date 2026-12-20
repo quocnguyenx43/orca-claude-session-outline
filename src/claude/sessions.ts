@@ -48,6 +48,15 @@ export async function readSession(id: string): Promise<ParsedSession | null> {
   return file ? parseFile(file) : null
 }
 
+/** One session by id, wherever its project folder is; null when its file is gone. */
+export async function sessionInfo(id: string): Promise<SessionInfo | null> {
+  const file = await findSessionFile(id)
+  const s = file ? await stat(file).catch(() => null) : null
+  const parsed = file ? await parseFile(file) : null
+  if (!s || !parsed) return null
+  return { id, title: parsed.title, project: parsed.project, updatedAt: s.mtimeMs, turns: parsed.turns.length }
+}
+
 /** Sessions started in `path`, newest change first, at most `limit`. */
 export async function sessionsIn(path: string, limit = 20): Promise<SessionInfo[]> {
   const dir = projectDirFor(path)
@@ -62,7 +71,9 @@ export async function sessionsIn(path: string, limit = 20): Promise<SessionInfo[
   const out: SessionInfo[] = []
   for (const f of files.slice(0, limit)) {
     const parsed = await parseFile(f.file)
-    if (parsed && parsed.turns.length > 0) out.push({ id: f.id, title: parsed.title, project: parsed.project, updatedAt: f.mtime })
+    if (parsed && parsed.turns.length > 0) {
+      out.push({ id: f.id, title: parsed.title, project: parsed.project, updatedAt: f.mtime, turns: parsed.turns.length })
+    }
   }
   return out
 }

@@ -1,11 +1,11 @@
 {
   "manifestVersion": 2,
-  "id": "orca-claude-session-outline",
+  "id": "claude-session-outline",
   "name": "Orca Claude Session Outline",
   "version": "0.2.0",
-  "description": "The current Claude Code session as a tree of your messages and Claude's final answers, with bookmarks.",
+  "description": "The current Claude Code session as a list of your messages and Claude's final answers, with bookmarks.",
   "engines": {
-    "orca": ">=1.4.246"
+    "orca": ">=1.4.259"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -13,14 +13,14 @@
   "contributes": {
     "panels": [
       {
-        "id": "orca-claude-session-outline",
+        "id": "claude-session-outline",
         "title": "Orca Claude Session Outline",
         "icon": "star",
         "entry": "src/panel/panel.tsx",
         "ui": "components"
       }
     ],
-    "events": [{ "on": "workspace.changed" }]
+    "events": [{ "on": "workspace.changed" }, { "on": "agent.status.changed" }]
   },
   "capabilities": [
     {
@@ -28,6 +28,18 @@
     },
     {
       "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "terminal:send"
+    },
+    {
+      "kind": "terminal:read"
     }
   ]
 }
