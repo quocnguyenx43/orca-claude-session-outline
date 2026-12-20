@@ -155,17 +155,17 @@ term4 = "".join(f'<div class="u">❯ {esc(u)}</div><div class="a">⏺ <b>{esc(a[
 term4 += '<div class="promptbox">❯ </div><div class="foot"><span>⏵⏵ auto mode on</span><span>Opus</span></div>'
 (OUT / "follow.html").write_text(window(TABBAR4, term4, side4))
 
-# Cover, 16:10: the name, one line, and the panel itself
+# Cover, 16:10: the name, one line, and the whole panel, inside even margins. The panel is
+# drawn 1.25x so its rows stay readable where the cover is shown small.
 cover = f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}
 body{{background:#121213}}
-.c{{position:absolute;inset:0;display:flex;align-items:center;padding:0 0 0 92px;gap:64px}}
-.l{{flex:1}}
-.l h1{{font-size:62px;line-height:1.05;font-weight:700;letter-spacing:-.02em;color:#f3f1ec}}
+.c{{position:absolute;inset:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:56px;padding:64px 72px}}
+.l h1{{font-size:68px;line-height:1.04;font-weight:700;letter-spacing:-.02em;color:#f3f1ec}}
 .l h1 em{{font-style:normal;color:#f5c451}}
-.l p{{margin-top:22px;font-size:21px;line-height:1.45;color:#a9a6a0;max-width:470px}}
-.l .k{{margin-top:34px;display:flex;gap:10px;font-family:'SF Mono',Menlo,monospace;font-size:14px;color:#cfcdc9}}
-.l .k span{{border:1px solid #333336;border-radius:7px;padding:7px 11px;background:#1b1b1c}}
-.panel{{width:400px;height:640px;border:1px solid #2c2c2e;border-radius:16px 0 0 16px;border-right:0;background:#1b1b1c;padding:20px 18px;display:flex;flex-direction:column;gap:14px;font-size:13px;overflow:hidden}}
+.l p{{margin-top:24px;font-size:22px;line-height:1.45;color:#a9a6a0;max-width:460px}}
+.l .k{{margin-top:34px;display:flex;gap:10px;font-family:'SF Mono',Menlo,monospace;font-size:15px;color:#cfcdc9}}
+.l .k span{{border:1px solid #333336;border-radius:7px;padding:8px 12px;background:#1b1b1c}}
+.panel{{zoom:1.25;width:400px;border:1px solid #2c2c2e;border-radius:14px;background:#1b1b1c;padding:18px 16px;display:flex;flex-direction:column;gap:14px;font-size:13px;box-shadow:0 24px 60px rgba(0,0,0,.45)}}
 </style></head><body><div class="c"><div class="l"><h1>Session<br>Outline <em>★</em></h1>
 <p>Every message of the Claude Code session you are working in, in one list. Star what matters, and jump back to it in the terminal.</p>
 <div class="k"><span>★ star</span><span>&gt;_ jump</span><span>⌕ filter</span></div></div>
