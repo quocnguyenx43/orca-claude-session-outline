@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "claude-session-outline",
   "name": "Orca Claude Session Outline",
-  "version": "0.2.0",
-  "description": "The current Claude Code session as a list of your messages and Claude's final answers, with bookmarks.",
+  "version": "0.3.0",
+  "description": "Every message of the Claude Code session you are working in, as one list: star what matters and jump back to it in the terminal.",
   "engines": {
     "orca": ">=1.4.259"
   },
@@ -40,6 +40,33 @@
     },
     {
       "kind": "terminal:read"
+    }
+  ],
+  "license": "MIT",
+  "cover": {
+    "path": "marketplace/cover.webp",
+    "alt": "Session Outline. A dark panel lists eight numbered messages of a Claude Code session, three of them starred in amber."
+  },
+  "screenshots": [
+    {
+      "path": "marketplace/messages.webp",
+      "alt": "A Claude Code session about retrying failed sync pages, with the panel beside it listing each message and the start of Claude's answer. Three rows are starred.",
+      "caption": "Every message of the session you are working in, oldest first, with Claude's answer under it."
+    },
+    {
+      "path": "marketplace/jump.webp",
+      "alt": "After pressing the jump button on message 2, the Claude tab shows its transcript with that message highlighted and the search bar reading 1 of 1.",
+      "caption": "Press >_ to land on the message in Claude Code's transcript."
+    },
+    {
+      "path": "marketplace/starred.webp",
+      "alt": "The Starred tab lists three starred messages of this session, then stars from two other sessions grouped by session, with a resume command.",
+      "caption": "Star what matters. Stars from other sessions stay one click away."
+    },
+    {
+      "path": "marketplace/follow.webp",
+      "alt": "The panel shows the Billing export CSV session, which is working, and lists the three Claude tabs of the workspace with their state.",
+      "caption": "The panel follows the Claude tab you last typed in."
     }
   ]
 }
