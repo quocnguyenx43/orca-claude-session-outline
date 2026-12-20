@@ -1,83 +1,73 @@
-// The message tree, shared by both tabs, and the selected message in full.
-import { Button, Code, EmptyState, Markdown, read, Row, Spinner, Stack, Text, Tree, update, type TreeItem } from 'orca'
+// The Messages tab: one row per turn, oldest first: your message, Claude's answer under it, a
+// star, and a button that shows the message in its Claude tab.
+import { Box, EmptyState, IconButton, Input, read, set, Spinner, Stack, Text } from 'orca'
 import type { Turn } from '../protocol'
-import { searchText, when } from './format'
-import { bookmarks, collapsed, detail, select, selected, sessionId, toggle, turns } from './state'
+import { bookmarks, filter, jump, sessionId, toggleTurn, turns } from './state'
 
-/** The tree draws at most this many turns, the newest ones, to stay inside Orca's render limits. */
-const MAX_TURNS = 500
+/** Rows drawn at most, the newest ones, to stay inside Orca's render limits. The filter reaches all. */
+const MAX_ROWS = 200
 
-/** Your messages as parents, Claude's final answer as each one's child; a star marks bookmarks. */
-function treeItems(list: Turn[], marked: Set<string>, onlyMarked: boolean): TreeItem[] {
-  const items: TreeItem[] = []
-  for (const { you, ai } of list) {
-    const youMarked = marked.has(you.uuid)
-    const aiMarked = ai !== null && marked.has(ai.uuid)
-    if (onlyMarked && !youMarked && !aiMarked) continue
-    const children: TreeItem[] =
-      ai && (!onlyMarked || aiMarked)
-        ? [{ key: ai.uuid, label: ai.text || '(answer)', icon: aiMarked ? 'star' : 'bot' }]
-        : []
-    // No description: the panel is narrow, and the detail view shows the time.
-    items.push({ key: you.uuid, label: you.text || '(message)', icon: youMarked ? 'star' : undefined, children })
-  }
-  return items
+/** The uuids bookmarked in the session shown. */
+export function marked(): Set<string> {
+  const id = sessionId()
+  return new Set(read(bookmarks).filter((b) => b.sessionId === id).map((b) => b.uuid))
 }
 
-export function messageTree(onlyMarked: boolean) {
-  const list = read(turns)
-  if (list === null) return <Spinner label="Reading session" />
-  const id = sessionId()
-  const marked = new Set(read(bookmarks).filter((b) => b.sessionId === id).map((b) => b.uuid))
-  const shown = list.slice(-MAX_TURNS)
-  const items = treeItems(shown, marked, onlyMarked)
-  if (items.length === 0) {
-    return onlyMarked ? (
-      <EmptyState icon="star" title="No bookmarks in this session" description="Select a message in the Messages tab and press Bookmark." />
-    ) : (
-      <Text muted size="xs">No messages yet.</Text>
-    )
-  }
-  const closed = read(collapsed)
-  const expanded = items.filter((i) => (i.children?.length ?? 0) > 0 && !closed.includes(i.key)).map((i) => i.key)
+/** One turn: the texts take the free width; the star and jump buttons keep theirs. */
+export function turnRow(turn: Turn, n: number, stars: Set<string>) {
+  const starred = stars.has(turn.you.uuid) || (turn.ai !== null && stars.has(turn.ai.uuid))
   return (
-    <Stack gap="xs">
-      {!onlyMarked && list.length > MAX_TURNS ? (
-        <Text muted size="xs">{`Showing the last ${MAX_TURNS} of ${list.length} turns.`}</Text>
-      ) : null}
-      <Tree
-        label={onlyMarked ? 'Bookmarked messages' : 'Messages'}
-        items={items}
-        selected={read(selected) ?? undefined}
-        expanded={expanded}
-        maxHeight="lg"
-        onSelect={(item) => select(item.key)}
-        onToggle={(item) =>
-          update(collapsed, (keys) => (item.expanded ? keys.filter((k) => k !== item.key) : [...keys, item.key]))
-        }
-      />
-    </Stack>
+    <Box key={turn.you.uuid} direction="row" align="center" gap="xs" paddingY="xs" background={starred ? 'warning' : 'none'} radius="sm" paddingX="xs">
+      <Box grow minWidth={0}>
+        <Stack gap="none">
+          <Text weight="medium" truncate>{`${n}. ${turn.you.text || '(message)'}`}</Text>
+          <Text muted size="xs" truncate>{turn.ai ? `Claude: ${turn.ai.text || '(answer)'}` : 'No answer yet'}</Text>
+        </Stack>
+      </Box>
+      <Box shrink={false} direction="row" gap="none">
+        <IconButton
+          icon="star"
+          label={starred ? `Unstar message ${n}` : `Star message ${n}`}
+          tooltip={starred ? 'Unstar' : 'Star'}
+          variant={starred ? 'solid' : 'ghost'}
+          tone={starred ? 'warning' : 'neutral'}
+          size="sm"
+          onPress={() => toggleTurn(turn)}
+        />
+        <IconButton
+          icon="terminal"
+          label={`Show message ${n} in the Claude tab`}
+          tooltip="Show in the Claude tab"
+          variant="ghost"
+          size="sm"
+          onPress={() => jump(turn.you.uuid)}
+        />
+      </Box>
+    </Box>
   )
 }
 
-export function messageDetail() {
-  const key = read(selected)
-  if (!key || key.startsWith('other:')) return null
-  const message = read(detail)
-  if (message === null) return <Spinner label="Reading message" />
-  const id = sessionId()
-  const marked = read(bookmarks).some((b) => b.sessionId === id && b.uuid === message.uuid)
+export function messageList() {
+  const list = read(turns)
+  if (list === null) return <Spinner label="Reading session" />
+  if (list.length === 0) {
+    return <EmptyState icon="agent" title="No messages yet" description="Send a message in Claude Code and it shows here." />
+  }
+  const q = read(filter).trim().toLowerCase()
+  const numbered = list.map((turn, i) => ({ turn, n: i + 1 }))
+  const hits = q
+    ? numbered.filter(({ turn }) => turn.you.text.toLowerCase().includes(q) || (turn.ai?.text.toLowerCase().includes(q) ?? false))
+    : numbered
+  const stars = marked()
   return (
     <Stack gap="sm">
-      <Row justify="between" align="center">
-        <Text weight="semibold" size="xs">{`${message.role === 'you' ? 'You' : 'Claude'} · ${when(message.at)}`}</Text>
-        <Button size="sm" variant={marked ? 'solid' : 'outline'} icon="star" onPress={() => toggle(message.uuid)}>
-          {marked ? 'Bookmarked' : 'Bookmark'}
-        </Button>
-      </Row>
-      <Markdown content={message.text} />
-      <Text muted size="xs">To find it in the session: press Ctrl+O, then / and type:</Text>
-      <Code block>{searchText(message.text)}</Code>
+      <Input label="Filter messages" labelHidden type="search" placeholder="Filter messages" value={read(filter)} onChange={(v) => set(filter, v)} />
+      {hits.length > MAX_ROWS ? <Text muted size="xs">{`Showing the newest ${MAX_ROWS} of ${hits.length}. Filter to find older ones.`}</Text> : null}
+      {hits.length === 0 ? (
+        <Text muted size="xs">{`No message matches "${q}".`}</Text>
+      ) : (
+        <Stack gap="xs">{hits.slice(-MAX_ROWS).map(({ turn, n }) => turnRow(turn, n, stars))}</Stack>
+      )}
     </Stack>
   )
 }
