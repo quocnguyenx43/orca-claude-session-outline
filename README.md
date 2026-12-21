@@ -1,4 +1,4 @@
-# Orca Claude Session Outline
+# Claude Session Outline for Orca
 
 [![Session Outline. A dark panel lists eight numbered messages of a Claude Code session, three of them starred in amber.](marketplace/cover.webp)](https://orca.dev/plugins/quocnguyenx43/orca-claude-session-outline)
 
@@ -10,10 +10,10 @@ A sidebar for the Claude Code session you are working in. It lists every message
 
 ### From the Orca marketplace
 
-1. Open [Orca Claude Session Outline on the marketplace](https://orca.dev/plugins/quocnguyenx43/orca-claude-session-outline) and choose **Open in Orca**.
+1. Open [Claude Session Outline for Orca on the marketplace](https://orca.dev/plugins/quocnguyenx43/orca-claude-session-outline) and choose **Open in Orca**.
 2. Check that the plugin ID is `quocnguyenx43.claude-session-outline`, then choose **Install**.
 3. Review the [access](#access) it asks for. It is a community plugin with **Full access**: its worker runs with your user account's privileges. If you accept, approve and enable it.
-4. Open **Orca Claude Session Outline** in the right sidebar of a workspace with a Claude Code tab.
+4. Open **Claude Session Outline for Orca** in the right sidebar of a workspace with a Claude Code tab.
 
 From a terminal:
 
@@ -168,4 +168,4 @@ orca plugin validate .
 orca plugin dev load . --approve <fingerprint>   # Orca prints the fingerprint
 ```
 
-To release, bump `version` in `orca-plugin.json`, merge to `main`, then tag it: `git tag v0.3.0 && git push origin v0.3.0`. The marketplace lists the newest `vX.Y.Z` tag of a public repository with the `orca-plugin` topic, usually within an hour.
+To release, bump `version` in `orca-plugin.json`, merge to `main`, then tag it: `git tag vX.Y.Z && git push origin vX.Y.Z`. The marketplace lists the newest `vX.Y.Z` tag of a public repository with the `orca-plugin` topic, usually within an hour.

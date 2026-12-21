@@ -1,8 +1,8 @@
 {
   "manifestVersion": 2,
   "id": "claude-session-outline",
-  "name": "Orca Claude Session Outline",
-  "version": "0.3.0",
+  "name": "Claude Session Outline for Orca",
+  "version": "0.3.1",
   "description": "Every message of the Claude Code session you are working in, as one list: star what matters and jump back to it in the terminal.",
   "engines": {
     "orca": ">=1.4.259"
@@ -14,7 +14,7 @@
     "panels": [
       {
         "id": "claude-session-outline",
-        "title": "Orca Claude Session Outline",
+        "title": "Claude Session Outline for Orca",
         "icon": "star",
         "entry": "src/panel/panel.tsx",
         "ui": "components"
